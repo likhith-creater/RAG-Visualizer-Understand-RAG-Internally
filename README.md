@@ -1,89 +1,203 @@
-# RAG Visualizer – Understand RAG Internally
+# 🔍 RAG Visualizer – Understand RAG Internally
 
-> **Don't just ask AI. See how AI thinks, searches and answers.**
+### Don't just ask AI. See how AI searches, retrieves and generates answers.
 
-An interactive, educational **Retrieval-Augmented Generation (RAG)** dashboard built with **Streamlit**, **PyMuPDF**, **LangChain Text Splitters**, **Sentence Transformers**, **ChromaDB**, and **Plotly**. Instead of hiding RAG behind a black-box chatbot, it exposes every internal stage—from raw PDF byte extraction and overlapping chunk boundaries to 384-D vector embeddings, cosine similarity search, context-injected prompts, and cited LLM answers.
+RAG Visualizer is an interactive AI application that demonstrates the internal working of **Retrieval-Augmented Generation (RAG)**.
+
+Users can upload PDF documents, ask questions related to their content, and visualize every stage of the RAG pipeline, from document loading to final answer generation.
+
+Unlike a normal PDF chatbot, this project allows users to understand what happens behind the scenes when an AI application processes documents and answers questions.
 
 ---
 
-## Architecture Overview
+## 👨‍💻 About This Project
+
+As part of my AI Engineer learning journey, I studied RAG architecture, document processing, embeddings, semantic search and vector databases.
+
+Instead of just learning these concepts theoretically, I decided to implement them in a single application.
+
+This project is my practical implementation of the concepts I learned during Days 22–24 of my AI learning journey.
+
+---
+
+## 📚 What I Learned & Implemented
+
+| Learning Concept | Practical Implementation |
+|---|---|
+| RAG Architecture | Implemented a complete RAG pipeline |
+| Document Loading | Extracted text from uploaded PDF documents |
+| Text Chunking | Divided documents into smaller text chunks |
+| Chunk Size & Overlap | Implemented configurable chunking |
+| Embeddings | Converted text chunks into numerical vectors |
+| Vector Representation | Displayed generated embedding vectors |
+| Semantic Search | Retrieved relevant information based on meaning |
+| Vector Databases | Integrated ChromaDB for vector storage |
+| Similarity Search | Identified relevant document chunks |
+| Prompt Construction | Combined user questions with retrieved context |
+| LLM Integration | Generated answers using retrieved information |
+| Source Citations | Displayed document references and page numbers |
+
+---
+
+## 🚀 Application Workflow
+
+The application demonstrates the following pipeline:
 
 ```text
-USER (Upload PDF / Ask Question)
-  └── Streamlit Dual-Panel Dashboard (app.py)
-        ├── INDEXING PHASE
-        │     1. Document Upload       (uploads/ + file metadata)
-        │     2. Document Loading      (rag/document_loader.py via PyMuPDF)
-        │     3. Text Chunking         (rag/text_chunker.py via RecursiveCharacterTextSplitter)
-        │     4. Embedding Generation  (rag/embedding_engine.py via SentenceTransformers)
-        │     5. Vector Storage        (rag/vector_store.py via ChromaDB HNSW Cosine Index)
-        └── QUERY PHASE
-              6. Query Embedding       (rag/embedding_engine.py)
-              7. Semantic Search       (rag/vector_store.py Top-K Cosine Similarity)
-              8. Context Injection     (rag/retriever.py Prompt Builder)
-              9. LLM Response          (rag/response_generator.py Gemini / OpenAI / Ollama / Offline)
+           PDF UPLOAD
+                |
+                v
+        DOCUMENT LOADING
+                |
+                v
+         TEXT EXTRACTION
+                |
+                v
+            CHUNKING
+                |
+                v
+       EMBEDDING GENERATION
+                |
+                v
+         VECTOR STORAGE
+            (ChromaDB)
+                |
+                v
+          USER QUESTION
+                |
+                v
+         QUERY EMBEDDING
+                |
+                v
+          SEMANTIC SEARCH
+                |
+                v
+       RETRIEVE RELEVANT CHUNKS
+                |
+                v
+        CONTEXT CONSTRUCTION
+                |
+                v
+          LLM GENERATION
+                |
+                v
+           FINAL ANSWER
 ```
 
 ---
 
-## Key Features
+## ✨ Key Features
 
-- **Dual Execution Modes**:
-  - **Automatic Mode**: Runs the entire indexing or query pipeline immediately and updates all visualizers.
-  - **Learning Mode (Step-by-Step)**: Pauses after each stage with `[← Previous Step]` / `[Next Step →]` controls and `"What happened internally?"` explanations.
-- **Chunk Explorer**: Inspect Chunk IDs, page attribution, character/word counts, length distribution charts, and highlighted **chunk overlap** boundaries.
-- **Embedding Explorer**: View vector dimensions (e.g., 384-D), first-10 values, L2 norm, dimension activation bar plots, and a **2D PCA projection** plotting chunks alongside the user query vector.
-- **ChromaDB Vector DB Explorer**: Browse stored records, collection metadata, vector previews, and original text.
-- **Semantic Search & Prompt Inspector**: Ranked cosine similarity bar charts plus the exact `SYSTEM INSTRUCTION + CONTEXT + QUESTION + INSTRUCTION` prompt sent to the LLM.
-- **Multi-Backend LLM Support**: Works out-of-the-box with **Offline Grounded Synthesizer (No API Key)**, or connect **Google Gemini**, **OpenAI**, or **Ollama (Local)**.
-- **Pipeline Logs & Processing Metrics**: Real-time millisecond latency breakdown and chronological event log.
+- 📄 **PDF Upload:** Upload documents and process their contents.
+- 📖 **Document Loading:** Extract text from PDF documents.
+- ✂️ **Chunk Explorer:** View individual chunks generated from documents.
+- 🔢 **Embedding Explorer:** Visualize numerical embedding representations.
+- 🗄️ **Vector Database Explorer:** Inspect stored vectors and metadata.
+- 🔎 **Semantic Search:** Retrieve relevant information using vector similarity.
+- 💬 **PDF Question Answering:** Ask questions about uploaded documents.
+- 🧠 **RAG Pipeline Visualization:** Understand every stage of RAG processing.
+- 📌 **Source Citations:** Identify the source document and relevant page.
 
 ---
 
-## Project Structure
+## 🛠️ Tech Stack
+
+| Technology | Purpose |
+|---|---|
+| Python | Core programming language |
+| Streamlit | Interactive user interface |
+| LangChain | Document processing and text splitting |
+| PyMuPDF | PDF text extraction |
+| Sentence Transformers | Embedding generation |
+| ChromaDB | Vector database |
+| Plotly | Data visualization |
+| LLM API | Answer generation |
+
+---
+
+## 📂 Project Structure
 
 ```text
 rag-visualizer/
-├── app.py                        # Main dual-panel Streamlit application
+│
+├── app.py
+│
 ├── components/
-│   ├── sidebar.py                # Mode, chunking, embedding, retrieval, and LLM controls
-│   ├── pipeline_visualizer.py    # Live 9-stage pipeline diagram & Learning Mode navigator
-│   ├── chunk_viewer.py           # Extracted text viewer & Chunk Explorer
-│   ├── embedding_viewer.py       # Embedding stats, PCA projection & ChromaDB Explorer
-│   └── search_results.py         # Semantic search charts, Prompt Inspector & Logs/Metrics
+│   ├── sidebar.py
+│   ├── pipeline_visualizer.py
+│   ├── chunk_viewer.py
+│   ├── embedding_viewer.py
+│   └── search_results.py
+│
 ├── rag/
-│   ├── document_loader.py        # PyMuPDF page-by-page extraction & metadata
-│   ├── text_chunker.py           # RecursiveCharacterTextSplitter + overlap detector
-│   ├── embedding_engine.py       # SentenceTransformer encoder & PCA 2D projection
-│   ├── vector_store.py           # Persistent ChromaDB cosine-similarity store
-│   ├── retriever.py              # Query embedding, search & prompt construction
-│   └── response_generator.py     # Gemini, OpenAI, Ollama & Offline synthesizer
+│   ├── document_loader.py
+│   ├── text_chunker.py
+│   ├── embedding_engine.py
+│   ├── vector_store.py
+│   ├── retriever.py
+│   └── response_generator.py
+│
+├── database/
+│   └── chroma_db/
+│
+├── uploads/
+│
 ├── utils/
-│   ├── helpers.py                # Timer, PipelineLogger, formatting, collection naming
-│   └── sample_pdf.py             # Generates Artificial_Intelligence_Notes.pdf sample
-├── database/chroma_db/           # Persistent ChromaDB storage
-├── uploads/                      # Uploaded PDFs
-├── tests/                        # Automated pipeline verification tests
+│   └── helpers.py
+│
 ├── requirements.txt
 ├── .env.example
+├── .gitignore
 └── README.md
 ```
 
 ---
 
-## Setup & Running Locally
+## 🎯 Project Objective
 
-1. **Install dependencies**:
-   ```bash
-   py -3.13 -m pip install -r requirements.txt
-   ```
-2. *(Optional)* Configure API keys in `.env` (or enter them directly in the Streamlit sidebar):
-   ```env
-   GOOGLE_API_KEY=your_key_here
-   OPENAI_API_KEY=your_key_here
-   ```
-3. **Launch the dashboard**:
-   ```bash
-   py -3.13 -m streamlit run app.py
-   ```
-4. **Try it immediately**: Click **Load Sample AI Notes PDF** in the sidebar and ask `"What is Artificial Intelligence?"`.
+The main objective is to understand and demonstrate how a RAG-based AI application works internally.
+
+This project focuses on making normally hidden AI processing steps visible and understandable.
+
+It can also serve as an interactive learning tool for students and beginners exploring Large Language Models, embeddings, vector databases and RAG architecture.
+
+---
+
+## 👨‍🎓 My Learning Journey
+
+I'm currently pursuing **5th Semester Information Science and Engineering (ISE)** at Don Bosco Institute of Technology, Bengaluru.
+
+I'm exploring Artificial Intelligence, Large Language Models, LangChain, RAG architectures and AI application development.
+
+My learning approach:
+
+**Learn a concept → Understand its working → Implement it → Build a project → Share my progress.**
+
+This project is another step in my journey towards becoming an AI Engineer.
+
+---
+
+## 🔮 Future Improvements
+
+- Support multiple PDF uploads.
+- Add multiple document retrieval.
+- Implement RAG evaluation.
+- Add hallucination detection techniques.
+- Improve source citation accuracy.
+- Compare different embedding models.
+- Add retrieval performance metrics.
+- Implement advanced retrieval strategies.
+
+---
+
+## 🤝 Connect
+
+**Likhith R**  
+5th Semester – Information Science and Engineering  
+Don Bosco Institute of Technology, Bengaluru.
+
+Building, learning and exploring AI one project at a time. 🚀
+
+---
+
+⭐ If you find this project useful, consider giving it a star!
